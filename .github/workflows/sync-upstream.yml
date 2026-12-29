@@ -32,7 +32,6 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
-          token: ${{ secrets.UPSTREAM_SYNC_TOKEN || github.token }}
 
       - name: Check breaking update policy
         id: breaking_guard
@@ -45,8 +44,6 @@ jobs:
 
       - name: Sync upstream changes
         id: sync
-        env:
-          DEPLOY_ON_PUSH: ${{ secrets.UPSTREAM_SYNC_TOKEN != '' }}
         if: steps.breaking_guard.outputs.blocked != 'true'
         shell: bash
         run: |
@@ -69,11 +66,6 @@ jobs:
             exit 1
           fi
 
-          # A personal token push triggers both deployment workflows directly.
-          if [[ "$DEPLOY_ON_PUSH" == "true" ]]; then
-            git push origin HEAD:refs/heads/main
-            exit 0
-          fi
           git push origin HEAD:main
           echo "updated=true" >> "$GITHUB_OUTPUT"
 
